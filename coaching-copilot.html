@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coaching & Action Plan Generator</title>
+    
+    <!-- Prism.js CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.css" rel="stylesheet" />
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab {
+            padding: 15px 30px;
+            background: transparent;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+        }
+
+        .tab:hover {
+            color: #667eea;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .form-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+
+        textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .results {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .result-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .result-card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .coaching-point {
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+            line-height: 1.6;
+        }
+
+        .coaching-point:last-child {
+            border-bottom: none;
+        }
+
+        .action-plan {
+            white-space: pre-wrap;
+            background: #2d2d2d;
+            padding: 20px;
+            border-radius: 8px;
+            line-height: 1.8;
+            color: #ccc;
+            font-family: 'Courier New', monospace;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .qualified {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .disqualified {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            margin-top: 10px;
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 10px 25px rgba(108, 117, 125, 0.4);
+        }
+
+        .btn-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .code-section {
+            margin-top: 20px;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9em;
+        }
+
+        .copy-btn:hover {
+            background: #5568d3;
+        }
+
+        pre[class*="language-"] {
+            position: relative;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 1.5em;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .tabs {
+                flex-direction: column;
+            }
+
+            .tab {
+                border-bottom: 1px solid #e0e0e0;
+                border-left: 3px solid transparent;
+            }
+
+            .tab.active {
+                border-left-color: #667eea;
+                border-bottom-color: transparent;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Coaching & Action Plan Generator</h1>
+            <p>Automated Performance Analysis with Code Export</p>
+        </div>
+
+        <div class="content">
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('generator')">📊 Generator</button>
+                <button class="tab" onclick="switchTab('code')">💻 View Code</button>
+                <button class="tab" onclick="switchTab('api')">🔌 API Integration</button>
+            </div>
+
+            <!-- Generator Tab -->
+            <div id="generator" class="tab-content active">
+                <div class="form-section">
+                    <h2>Team Leader Information</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="teamLeader">Team Leader Name *</label>
+                            <input type="text" id="teamLeader" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="om">Operations Manager *</label>
+                            <select id="om" required>
+                                <option value="">Select OM</option>
+                                <option value="Mary Grace Lim">Mary Grace Lim</option>
+                                <option value="Meryll Irigh Pasamic">Meryll Irigh Pasamic</option>
+                                <option value="Rodel Del Rosario">Rodel Del Rosario</option>
+                                <option value="Rodel Josef">Rodel Josef</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h2>Q1 Performance Metrics</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="attrition">Q1 Overall Attrition (%) *</label>
+                            <input type="number" id="attrition" step="0.01" min="0" max="100" required>
+                            <small style="color: #666;">Target: ≤ 3.00%</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="absenteeism">Q1 Absenteeism (%) *</label>
+                            <input type="number" id="absenteeism" step="0.01" min="0" max="100" required>
+                            <small style="color: #666;">Target: ≤ 3.00%</small>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="ows">Q1 Average OWS (%) *</label>
+                            <input type="number" id="ows" step="0.01" min="0" max="200" required>
+                            <small style="color: #666;">Target: ≥ 117.00%</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="hint">Hint Count *</label>
+                            <input type="number" id="hint" min="0" required>
+                            <small style="color: #666;">Target: 0</small>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="pci">PCI Count *</label>
+                            <input type="number" id="pci" min="0" required>
+                            <small style="color: #666;">Target: ≤ 2</small>
+                        </div>
+                    </div>
+
+                    <button class="btn" onclick="generateCoaching()">Generate Coaching & Action Plan</button>
+                </div>
+
+                <!-- Results Section -->
+                <div id="results" class="results">
+                    <div class="alert alert-success" id="successAlert" style="display:none;">
+                        <strong>✅ Analysis Complete!</strong> Coaching points and action plan generated below.
+                    </div>
+
+                    <div class="result-card">
+                        <h3>Qualification Status</h3>
+                        <div id="qualificationStatus"></div>
+                        <div id="incentiveAmount"></div>
+                    </div>
+
+                    <div class="result-card">
+                        <h3>📋 Coaching Points</h3>
+                        <div id="coachingPoints"></div>
+                    </div>
+
+                    <div class="result-card">
+                        <h3>🎯 SMART Action Plan</h3>
+                        <div id="actionPlan" class="action-plan"></div>
+                    </div>
+
+                    <div class="btn-group">
+                        <button class="btn btn-secondary" onclick="resetForm()">New Analysis</button>
+                        <button class="btn" onclick="downloadReport()">Download Report</button>
+                        <button class="btn" onclick="copyToClipboard()">Copy to Clipboard</button>
+                        <button class="btn" onclick="exportJSON()">Export JSON</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Code Tab -->
+            <div id="code" class="tab-content">
+                <div class="form-section">
+                    <h2>📝 JavaScript Functions</h2>
+                    <p style="margin-bottom: 20px; color: #666;">Copy these functions to integrate into your own application</p>
+                    
+                    <div class="code-section">
+                        <h3 style="margin-bottom: 10px;">Coaching Points Generator</h3>
+                        <pre class="line-numbers"><code class="language-javascript">function generateCoachingPoints(attrition, absenteeism, ows, hint, pci) {
+    const points = [];
+    
+    // Attrition Analysis
+    if (attrition > 0.03) {
+        const severity = attrition > 0.05 ? "CRITICAL" : "HIGH";
+        points.push(`🔴 ATTRITION [${severity}]: ${(attrition*100).toFixed(2)}%`);
+        points.push("   → Focus on retention conversations");
+        points.push("   → Identify flight risks weekly");
+        points.push("   → Review exit interview patterns");
+    } else if (attrition > 0) {
+        points.push(`🟡 ATTRITION: ${(attrition*100).toFixed(2)}% - Monitor closely`);
+        points.push("   → Maintain engagement initiatives");
+    } else {
+        points.push("✅ ATTRITION: Excellent - 0% turnover");
+    }
+    
+    // Absenteeism Analysis
+    if (absenteeism > 0.03) {
+        points.push(`🔴 ABSENTEEISM: ${(absenteeism*100).toFixed(2)}% (Target: ≤3%)`);
+        points.push("   → Review attendance patterns");
+        points.push("   → 1-on-1s with frequent absentees");
+        points.push("   → Check for burnout signals");
+    } else if (absenteeism > 0.015) {
+        points.push(`🟡 ABSENTEEISM: ${(absenteeism*100).toFixed(2)}% - Trending up`);
+        points.push("   → Proactive wellness check-ins");
+    } else {
+        points.push("✅ ABSENTEEISM: Strong attendance culture");
+    }
+    
+    // OWS Analysis
+    if (ows < 1.17) {
+        const gap = ((1.17 - ows) * 100).toFixed(2);
+        points.push(`🔴 OWS: ${(ows*100).toFixed(2)}% (Gap: -${gap}%)`);
+        points.push("   → Schedule optimization needed");
+        points.push("   → Review shrinkage factors");
+        points.push("   → Adherence coaching sessions");
+    } else if (ows < 1.20) {
+        points.push(`🟡 OWS: ${(ows*100).toFixed(2)}% - Room for improvement`);
+        points.push("   → Fine-tune break management");
+    } else {
+        points.push("✅ OWS: Excellent schedule adherence");
+    }
+    
+    // Hint Analysis
+    if (hint > 0) {
+        points.push(`🔴 HINT: ${hint} incident(s) recorded`);
+        points.push("   → Immediate corrective action required");
+        points.push("   → Review process adherence");
+        points.push("   → Refresher training on compliance");
+    } else {
+        points.push("✅ HINT: Zero incidents - maintain standards");
+    }
+    
+    // PCI Analysis
+    if (pci > 2) {
+        points.push(`🔴 PCI: ${pci} violations (Limit: 2)`);
+        points.push("   → Quality audit required");
+        points.push("   → Side-by-side monitoring");
+        points.push("   → Process reinforcement");
+    } else if (pci > 0) {
+        points.push(`🟡 PCI: ${pci} - Address before escalation`);
+        points.push("   → Targeted coaching on weak areas");
+    } else {
+        points.push("✅ PCI: Perfect compliance record");
+    }
+    
+    return points;
+}</code></pre>
+                        <button class="copy-btn" onclick="copyCode(this)">Copy Code</button>
+                    </div>
+
+                    <div class="code-section">
+                        <h3 style="margin-bottom: 10px;">SMART Action Plan Generator</h3>
+                        <pre class="line-numbers"><code class="language-javascript">function generateActionPlan(attrition, absenteeism, ows, hint, pci, tlName) {
+    const actions = [];
+    let priority = 1;
+    
+    actions.push(`SMART ACTION PLAN - ${tlName}`);
+    actions.push(`Generated: ${new Date().toLocaleDateString()}`);
+    actions.push("─────────────────────────────────────");
+    
+    if (hint > 0) {
+        actions.push(`\n[P${priority}] HINT VIOLATION - IMMEDIATE`);
+        actions.push("Specific: Eliminate HINT incidents");
+        actions.push("Measurable: Achieve 0 HINT by next review");
+        actions.push("Actionable: Daily process checklist + peer review");
+        actions.push("Relevant: Compliance is non-negotiable");
+        actions.push("Time-bound: 30 days");
+        priority++;
+    }
+    
+    if (attrition > 0.03) {
+        actions.push(`\n[P${priority}] ATTRITION REDUCTION`);
+        actions.push("Specific: Reduce attrition to ≤3%");
+        actions.push(`Measurable: Target ${Math.ceil(attrition * 100 / 3)}% reduction monthly`);
+        actions.push("Actionable:");
+        actions.push("  - Week 1-2: Conduct stay interviews");
+        actions.push("  - Week 3: Implement retention initiatives");
+        actions.push("  - Week 4: Track engagement scores");
+        actions.push("Relevant: Retention = team stability");
+        actions.push("Time-bound: 90 days");
+        priority++;
+    }
+    
+    // Add more conditions as needed...
+    
+    actions.push("\n─────────────────────────────────────");
+    actions.push("SUCCESS CRITERIA:");
+    actions.push("✓ Attrition ≤ 3%");
+    actions.push("✓ Absenteeism ≤ 3%");
+    actions.push("✓ OWS ≥ 117%");
+    actions.push("✓ HINT = 0");
+    actions.push("✓ PCI ≤ 2");
+    
+    return actions.join("\n");
+}</code></pre>
+                        <button class="copy-btn" onclick="copyCode(this)">Copy Code</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- API Tab -->
+            <div id="api" class="tab-content">
+                <div class="form-section">
+                    <h2>🔌 API Integration Guide</h2>
+                    
+                    <h3 style="margin: 20px 0 10px;">Sample API Request</h3>
+                    <pre class="line-numbers"><code class="language-javascript">// POST request to generate coaching
+const response = await fetch('/api/coaching', {
+    method: 'POST',
+    headers: {
+        'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+        teamLeader: "John Doe",
+        om: "Mary Grace Lim",
+        metrics: {
+            attrition: 0.025,
+            absenteeism: 0.018,
+            ows: 1.19,
+            hint: 0,
+            pci: 1
+        }
+    })
+});
+
+const data = await response.json();
+console.log(data);</code></pre>
+                    <button class="copy-btn" onclick="copyCode(this)">Copy Code</button>
+
+                    <h3 style="margin: 20px 0 10px;">Sample API Response</h3>
+                    <pre class="line-numbers"><code class="language-json">{
+    "qualified": true,
+    "incentiveAmount": 2142.86,
+    "coachingPoints": [
+        "🟡 ATTRITION: 2.50% - Monitor closely",
+        "✅ ABSENTEEISM: Strong attendance culture",
+        "✅ OWS: Excellent schedule adherence",
+        "✅ HINT: Zero incidents - maintain standards",
+        "🟡 PCI: 1 - Address before escalation"
+    ],
+    "actionPlan": "SMART ACTION PLAN - John Doe\nGenerated: 2/6/2025\n...",
+    "timestamp": "2025-02-06T12:00:00Z"
+}</code></pre>
+                    <button class="copy-btn" onclick="copyCode(this)">Copy Code</button>
+
+                    <h3 style="margin: 20px 0 10px;">Google Apps Script Integration</h3>
+                    <pre class="line-numbers"><code class="language-javascript">function doPost(e) {
+    const data = JSON.parse(e.postData.contents);
+    
+    const coaching = generateCoachingPoints(
+        data.metrics.attrition,
+        data.metrics.absenteeism,
+        data.metrics.ows,
+        data.metrics.hint,
+        data.metrics.pci
+    );
+    
+    const actionPlan = generateActionPlan(
+        data.metrics.attrition,
+        data.metrics.absenteeism,
+        data.metrics.ows,
+        data.metrics.hint,
+        data.metrics.pci,
+        data.teamLeader
+    );
+    
+    return ContentService
+        .createTextOutput(JSON.stringify({
+            coaching: coaching,
+            actionPlan: actionPlan
+        }))
+        .setMimeType(ContentService.MimeType.JSON);
+}</code></pre>
+                    <button class="copy-btn" onclick="copyCode(this)">Copy Code</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Prism.js Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.js"></script>
+
+    <script>
+        // Tab switching
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Copy code function
+        function copyCode(button) {
+            const pre = button.parentElement.querySelector('pre');
+            const code = pre.querySelector('code').textContent;
+            
+            navigator.clipboard.writeText(code).then(() => {
+                const originalText = button.textContent;
+                button.textContent = '✅ Copied!';
+                setTimeout(() => {
+                    button.textContent = originalText;
+                }, 2000);
+            });
+        }
+
+        // Main coaching generation function
+        function generateCoaching() {
+            const teamLeader = document.getElementById('teamLeader').value;
+            const om = document.getElementById('om').value;
+            const attrition = parseFloat(document.getElementById('attrition').value) / 100;
+            const absenteeism = parseFloat(document.getElementById('absenteeism').value) / 100;
+            const ows = parseFloat(document.getElementById('ows').value) / 100;
+            const hint = parseInt(document.getElementById('hint').value);
+            const pci = parseInt(document.getElementById('pci').value);
+
+            if (!teamLeader || !om || isNaN(attrition) || isNaN(absenteeism) || isNaN(ows) || isNaN(hint) || isNaN(pci)) {
+                alert('Please fill in all required fields');
+                return;
+            }
+
+            const qualified = checkQualification(attrition, absenteeism, ows, hint, pci);
+            const amount = calculateIncentive(qualified, attrition);
+            const coaching = generateCoachingPoints(attrition, absenteeism, ows, hint, pci);
+            const actionPlan = generateActionPlan(attrition, absenteeism, ows, hint, pci, teamLeader);
+
+            displayResults(teamLeader, qualified, amount, coaching, actionPlan);
+        }
+
+        function checkQualification(attrition, absenteeism, ows, hint, pci) {
+            return (attrition <= 0.03 && 
+                    absenteeism <= 0.03 && 
+                    ows >= 1.17 && 
+                    hint === 0 && 
+                    pci <= 2);
+        }
+
+        function calculateIncentive(qualified, attrition) {
+            if (!qualified) return 0;
+            const baseAmount = 20000 / 14;
+            return attrition === 0 ? baseAmount * 1.5 : baseAmount;
+        }
+
+        function generateCoachingPoints(attrition, absenteeism, ows, hint, pci) {
+            const points = [];
+            
+            if (attrition > 0.03) {
+                const severity = attrition > 0.05 ? "CRITICAL" : "HIGH";
+                points.push(`🔴 ATTRITION [${severity}]: ${(attrition*100).toFixed(2)}%`);
+                points.push("   → Focus on retention conversations");
+                points.push("   → Identify flight risks weekly");
+                points.push("   → Review exit interview patterns");
+            } else if (attrition > 0) {
+                points.push(`🟡 ATTRITION: ${(attrition*100).toFixed(2)}% - Monitor closely`);
+                points.push("   → Maintain engagement initiatives");
+            } else {
+                points.push("✅ ATTRITION: Excellent - 0% turnover");
+            }
+            
+            if (absenteeism > 0.03) {
+                points.push(`🔴 ABSENTEEISM: ${(absenteeism*100).toFixed(2)}% (Target: ≤3%)`);
+                points.push("   → Review attendance patterns");
+                points.push("   → 1-on-1s with frequent absentees");
+                points.push("   → Check for burnout signals");
+            } else if (absenteeism > 0.015) {
+                points.push(`🟡 ABSENTEEISM: ${(absenteeism*100).toFixed(2)}% - Trending up`);
+                points.push("   → Proactive wellness check-ins");
+            } else {
+                points.push("✅ ABSENTEEISM: Strong attendance culture");
+            }
+            
+            if (ows < 1.17) {
+                const gap = ((1.17 - ows) * 100).toFixed(2);
+                points.push(`🔴 OWS: ${(ows*100).toFixed(2)}% (Gap: -${gap}%)`);
+                points.push("   → Schedule optimization needed");
+                points.push("   → Review shrinkage factors");
+                points.push("   → Adherence coaching sessions");
+            } else if (ows < 1.20) {
+                points.push(`🟡 OWS: ${(ows*100).toFixed(2)}% - Room for improvement`);
+                points.push("   → Fine-tune break management");
+            } else {
+                points.push("✅ OWS: Excellent schedule adherence");
+            }
+            
+            if (hint > 0) {
+                points.push(`🔴 HINT: ${hint} incident(s) recorded`);
+                points.push("   → Immediate corrective action required");
+                points.push("   → Review process adherence");
+                points.push("   → Refresher training on compliance");
+            } else {
+                points.push("✅ HINT: Zero incidents - maintain standards");
+            }
+            
+            if (pci > 2) {
+                points.push(`🔴 PCI: ${pci} violations (Limit: 2)`);
+                points.push("   → Quality audit required");
+                points.push("   → Side-by-side monitoring");
+                points.push("   → Process reinforcement");
+            } else if (pci > 0) {
+                points.push(`🟡 PCI: ${pci} - Address before escalation`);
+                points.push("   → Targeted coaching on weak areas");
+            } else {
+                points.push("✅ PCI: Perfect compliance record");
+            }
+            
+            return points;
+        }
+
+        function generateActionPlan(attrition, absenteeism, ows, hint, pci, tlName) {
+            const actions = [];
+            let priority = 1;
+            
+            actions.push(`SMART ACTION PLAN - ${tlName}`);
+            actions.push(`Generated: ${new Date().toLocaleDateString()}`);
+            actions.push("─────────────────────────────────────");
+            
+            if (hint > 0) {
+                actions.push(`\n[P${priority}] HINT VIOLATION - IMMEDIATE`);
+                actions.push("Specific: Eliminate HINT incidents");
+                actions.push("Measurable: Achieve 0 HINT by next review");
+                actions.push("Actionable: Daily process checklist + peer review");
+                actions.push("Relevant: Compliance is non-negotiable");
+                actions.push("Time-bound: 30 days");
+                priority++;
+            }
+            
+            if (attrition > 0.03) {
+                actions.push(`\n[P${priority}] ATTRITION REDUCTION`);
+                actions.push("Specific: Reduce attrition to ≤3%");
+                actions.push(`Measurable: Target ${Math.ceil(attrition * 100 / 3)}% reduction monthly`);
+                actions.push("Actionable:");
+                actions.push("  - Week 1-2: Conduct stay interviews with all team members");
+                actions.push("  - Week 3: Implement top 3 retention initiatives");
+                actions.push("  - Week 4: Track engagement scores");
+                actions.push("Relevant: Retention = team stability = performance");
+                actions.push("Time-bound: 90 days to target");
+                priority++;
+            }
+            
+            if (absenteeism > 0.03) {
+                actions.push(`\n[P${priority}] ATTENDANCE IMPROVEMENT`);
+                actions.push("Specific: Reduce absenteeism to ≤3%");
+                actions.push("Measurable: Weekly attendance tracking");
+                actions.push("Actionable:");
+                actions.push("  - Identify top 3 absentees");
+                actions.push("  - 1-on-1 to understand root causes");
+                actions.push("  - Create personalized support plans");
+                actions.push("  - Recognize perfect attendance weekly");
+                actions.push("Relevant: Attendance impacts team coverage");
+                actions.push("Time-bound: 60 days");
+                priority++;
+            }
+            
+            if (ows < 1.17) {
+                actions.push(`\n[P${priority}] OWS OPTIMIZATION`);
+                actions.push("Specific: Achieve ≥117% OWS");
+                actions.push("Measurable: Daily adherence monitoring");
+                actions.push("Actionable:");
+                actions.push("  - Audit current schedule vs. actual");
+                actions.push("  - Identify shrinkage sources");
+                actions.push("  - Implement 15-min adherence check-ins");
+                actions.push("  - Gamify adherence with team leaderboard");
+                actions.push("Relevant: OWS = productivity = customer satisfaction");
+                actions.push("Time-bound: 45 days");
+                priority++;
+            }
+            
+            if (pci > 2) {
+                actions.push(`\n[P${priority}] PCI COMPLIANCE`);
+                actions.push("Specific: Reduce PCI to ≤2");
+                actions.push("Measurable: Weekly quality audits");
+                actions.push("Actionable:");
+                actions.push("  - Root cause analysis of violations");
+                actions.push("  - Refresher training on weak areas");
+                actions.push("  - Daily quality spot checks");
+                actions.push("  - Buddy system for peer review");
+                actions.push("Relevant: Quality = customer trust");
+                actions.push("Time-bound: 30 days");
+                priority++;
+            }
+            
+            actions.push("\n─────────────────────────────────────");
+            actions.push("SUCCESS CRITERIA:");
+            actions.push("✓ Attrition ≤ 3%");
+            actions.push("✓ Absenteeism ≤ 3%");
+            actions.push("✓ OWS ≥ 117%");
+            actions.push("✓ HINT = 0");
+            actions.push("✓ PCI ≤ 2");
+            
+            const nextReview = new Date();
+            nextReview.setDate(nextReview.getDate() + 30);
+            actions.push(`\nNext Review: ${nextReview.toLocaleDateString()}`);
+            
+            return actions.join("\n");
+        }
+
+        function displayResults(teamLeader, qualified, amount, coaching, actionPlan) {
+            document.getElementById('results').style.display = 'block';
+            document.getElementById('successAlert').style.display = 'block';
+
+            const statusBadge = qualified ? 
+                '<span class="status-badge qualified">✅ QUALIFIED</span>' :
+                '<span class="status-badge disqualified">❌ DISQUALIFIED</span>';
+            
+            document.getElementById('qualificationStatus').innerHTML = statusBadge;
+
+            const amountText = qualified ?
+                `<p style="font-size: 1.5em; color: #28a745; font-weight: bold;">₱${amount.toLocaleString('en-PH', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</p>` :
+                `<p style="color: #666;">Not qualified for incentive this quarter</p>`;
+            
+            document.getElementById('incentiveAmount').innerHTML = amountText;
+
+            const coachingHTML = coaching.map(point => 
+                `<div class="coaching-point">${point}</div>`
+            ).join('');
+            document.getElementById('coachingPoints').innerHTML = coachingHTML;
+
+            document.getElementById('actionPlan').textContent = actionPlan;
+
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function resetForm() {
+            document.getElementById('teamLeader').value = '';
+            document.getElementById('om').value = '';
+            document.getElementById('attrition').value = '';
+            document.getElementById('absenteeism').value = '';
+            document.getElementById('ows').value = '';
+            document.getElementById('hint').value = '';
+            document.getElementById('pci').value = '';
+            document.getElementById('results').style.display = 'none';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function downloadReport() {
+            const teamLeader = document.getElementById('teamLeader').value;
+            const coaching = document.getElementById('coachingPoints').innerText;
+            const actionPlan = document.getElementById('actionPlan').innerText;
+            const status = document.getElementById('qualificationStatus').innerText;
+            const amount = document.getElementById('incentiveAmount').innerText;
+
+            const report = `
+═══════════════════════════════════════════════════════════════
+COACHING & ACTION PLAN REPORT
+═══════════════════════════════════════════════════════════════
+
+Team Leader: ${teamLeader}
+Generated: ${new Date().toLocaleString()}
+
+QUALIFICATION STATUS:
+${status}
+
+INCENTIVE AMOUNT:
+${amount}
+
+═══════════════════════════════════════════════════════════════
+COACHING POINTS:
+═══════════════════════════════════════════════════════════════
+
+${coaching}
+
+═══════════════════════════════════════════════════════════════
+SMART ACTION PLAN:
+═══════════════════════════════════════════════════════════════
+
+${actionPlan}
+
+═══════════════════════════════════════════════════════════════
+End of Report
+═══════════════════════════════════════════════════════════════
+            `;
+
+            const blob = new Blob([report], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Coaching_Report_${teamLeader.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+
+        function copyToClipboard() {
+            const coaching = document.getElementById('coachingPoints').innerText;
+            const actionPlan = document.getElementById('actionPlan').innerText;
+            const text = `COACHING POINTS:\n${coaching}\n\nACTION PLAN:\n${actionPlan}`;
+            
+            navigator.clipboard.writeText(text).then(() => {
+                alert('✅ Copied to clipboard!');
+            });
+        }
+
+        function exportJSON() {
+            const teamLeader = document.getElementById('teamLeader').value;
+            const om = document.getElementById('om').value;
+            const attrition = parseFloat(document.getElementById('attrition').value) / 100;
+            const absenteeism = parseFloat(document.getElementById('absenteeism').value) / 100;
+            const ows = parseFloat(document.getElementById('ows').value) / 100;
+            const hint = parseInt(document.getElementById('hint').value);
+            const pci = parseInt(document.getElementById('pci').value);
+            
+            const qualified = checkQualification(attrition, absenteeism, ows, hint, pci);
+            const amount = calculateIncentive(qualified, attrition);
+            const coaching = generateCoachingPoints(attrition, absenteeism, ows, hint, pci);
+            const actionPlan = generateActionPlan(attrition, absenteeism, ows, hint, pci, teamLeader);
+
+            const data = {
+                teamLeader: teamLeader,
+                om: om,
+                metrics: {
+                    attrition: attrition,
+                    absenteeism: absenteeism,
+                    ows: ows,
+                    hint: hint,
+                    pci: pci
+                },
+                qualified: qualified,
+                incentiveAmount: amount,
+                coachingPoints: coaching,
+                actionPlan: actionPlan,
+                timestamp: new Date().toISOString()
+            };
+
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `coaching_data_${teamLeader.replace(/\s+/g, '_')}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>
